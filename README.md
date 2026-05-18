@@ -4,7 +4,7 @@
 > This project is **not** affiliated with NTFY. It is designed to be a simpler alternative to using `curl` rather than a replacement for the NTFY service itself.
 
 ## How to Use
-1. **Visit the Web Interface:** [Click here](https://christmaschild101.github.io/Ntfy-sender/) to get started.
+1. **Visit the Web Interface:** [Click here](https://christmaschild101.github.io/ntfy_sender/) to get started.
 2. **Configure Details:** Set your notification parameters, including title, priority, and message content.
 3. **Send:** Click **Send** and watch the magic happen!
 
