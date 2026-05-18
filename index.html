@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTFY Sender - Accessible Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        *:focus {
+            outline: 3px solid #2563eb !important;
+            outline-offset: 2px;
+        }
+        
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .variable-btn {
+            transition: all 0.2s;
+        }
+        .variable-btn:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-900">
+
+    <div class="bg-amber-100 border-b border-amber-200 p-4 text-center text-sm text-amber-900" role="complementary">
+        <p class="mb-1">
+            <strong>Note:</strong> This project is in no way affiliated with <strong>ntfy</strong>. This is an NTFY sender made to be simple and made to avoid the hassle of having to type curl commands. Please note that this is in no way affiliated with NTFY, and that this is meant to be a hopeful project and not to be copying the NTFY service. 
+            For more information, you can visit their official site and see their documentation: 
+            <a href="https://docs.ntfy.sh/" target="_blank" class="font-bold underline text-amber-950 hover:text-black focus:ring-2 focus:ring-amber-500 rounded px-1">Click here for NTFY Documentation</a>.
+        </p>
+        <p class="text-xs text-amber-800 italic">
+            This application was created with the assistance of Google Gemini (AI).
+        </p>
+    </div>
+
+    <main class="max-w-4xl mx-auto p-6 md:pt-12" role="main">
+        <header class="mb-8 text-center sm:text-left">
+            <h1 class="text-3xl font-bold text-blue-800" id="main-heading">NTFY Sender</h1>
+            <p class="text-gray-600 mt-2">Send simple, accessible notifications to any NTFY server.</p>
+        </header>
+
+        <section class="bg-white shadow-lg rounded-xl p-6 md:p-8 border border-gray-200" aria-labelledby="form-section-title">
+            <h2 id="form-section-title" class="sr-only">Notification Details</h2>
+            
+            <form id="ntfyForm" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Left Column: Settings -->
+                    <div class="space-y-6">
+                        <!-- Topic / URL Box -->
+                        <div>
+                            <label for="ntfy-topic" class="block text-sm font-bold text-gray-700 mb-1">
+                                Enter your NTFY topic that you would like this notification to be sent to you.
+                            </label>
+                            <p id="topic-desc" class="text-xs text-gray-500 mb-2">
+                                Type a URL only if you are using an NTFY server. Defaults to public server if just a topic name is provided.
+                            </p>
+                            <input 
+                                type="text" 
+                                id="ntfy-topic" 
+                                name="topic"
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg bg-gray-50 focus:bg-white text-lg"
+                                placeholder="e.g. my-topic"
+                                aria-describedby="topic-desc"
+                                required
+                            >
+                        </div>
+
+                        <!-- Title Box -->
+                        <div>
+                            <label for="ntfy-title" class="block text-sm font-bold text-gray-700 mb-1">
+                                Notification Title
+                            </label>
+                            <input 
+                                type="text" 
+                                id="ntfy-title" 
+                                name="title"
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg text-lg"
+                                placeholder="Enter title (Emojis supported)"
+                            >
+                        </div>
+
+                        <!-- Priority Spin Button -->
+                        <div>
+                            <label for="ntfy-priority" class="block text-sm font-bold text-gray-700 mb-1">
+                                Priority
+                            </label>
+                            <select 
+                                id="ntfy-priority" 
+                                name="priority"
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg bg-white text-lg"
+                            >
+                                <option value="">No priority set</option>
+                                <option value="5">5 - Max (Urgent)</option>
+                                <option value="4">4 - High</option>
+                                <option value="3">3 - Default</option>
+                                <option value="2">2 - Low</option>
+                                <option value="1">1 - Min</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Message & Variables -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="ntfy-message" class="block text-sm font-bold text-gray-700 mb-1">
+                                Notification Message
+                            </label>
+                            <textarea 
+                                id="ntfy-message" 
+                                name="message"
+                                rows="8"
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg text-lg"
+                                placeholder="Enter message. Use variables below!"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <h3 class="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wider">Insert Variables</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <button type="button" onclick="insertVariable('%os%')" class="variable-btn bg-blue-100 hover:bg-blue-200 text-blue-800 font-mono text-sm py-2 px-3 rounded border border-blue-300 min-w-[80px]" aria-label="Insert OS variable">
+                                        %os%
+                                    </button>
+                                    <span class="text-xs text-gray-600 flex-1">Inserts your current operating system name.</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <button type="button" onclick="insertVariable('%mytime%')" class="variable-btn bg-green-100 hover:bg-green-200 text-green-800 font-mono text-sm py-2 px-3 rounded border border-green-300 min-w-[80px]" aria-label="Insert Local Time variable">
+                                        %mytime%
+                                    </button>
+                                    <span class="text-xs text-gray-600 flex-1">Inserts readable local time (e.g., May 12th at 8:00 AM).</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <button type="button" onclick="insertVariable('%utctime%')" class="variable-btn bg-purple-100 hover:bg-purple-200 text-purple-800 font-mono text-sm py-2 px-3 rounded border border-purple-300 min-w-[80px]" aria-label="Insert UTC Time variable">
+                                        %utctime%
+                                    </button>
+                                    <span class="text-xs text-gray-600 flex-1">Inserts readable UTC time for global clarity.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-blue-50 rounded-lg border border-blue-100">
+                    <fieldset>
+                        <legend class="text-sm font-bold text-blue-900 mb-2">Add a button?</legend>
+                        <div class="flex items-center space-x-6">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="has-button" value="no" checked class="w-5 h-5 text-blue-600" onchange="toggleButtonFields(false)">
+                                <span class="ml-2">No</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="has-button" value="yes" class="w-5 h-5 text-blue-600" onchange="toggleButtonFields(true)">
+                                <span class="ml-2">Yes</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div id="button-config" class="mt-4 space-y-4 hidden" aria-hidden="true">
+                        <div>
+                            <label for="btn-label" class="block text-xs font-bold text-blue-800 uppercase">Button Label</label>
+                            <input type="text" id="btn-label" class="w-full p-2 border border-blue-200 rounded mt-1" placeholder="e.g. 🔗 Open Website">
+                        </div>
+                        <div>
+                            <label for="btn-url" class="block text-xs font-bold text-blue-800 uppercase">Button Link (URL)</label>
+                            <input type="url" id="btn-url" class="w-full p-2 border border-blue-200 rounded mt-1" placeholder="https://google.com">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button 
+                        type="submit" 
+                        id="send-btn"
+                        class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-bold py-4 rounded-lg shadow transition-all active:scale-95 text-xl"
+                    >
+                        Send Notification
+                    </button>
+                    <button 
+                        type="button" 
+                        id="test-btn"
+                        class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow transition-all active:scale-95 text-xl border-2 border-gray-400"
+                    >
+                        Send Test Notification
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <div id="dialog-overlay" class="fixed inset-0 modal-backdrop hidden flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc">
+        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-8 border-4 border-blue-800">
+            <h2 id="dialog-title" class="text-2xl font-bold text-gray-900 mb-4">Title</h2>
+            <p id="dialog-desc" class="text-gray-700 mb-8 leading-relaxed text-lg">Description goes here.</p>
+            
+            <div id="dialog-actions" class="flex flex-col gap-3">
+                <button 
+                    id="dialog-primary" 
+                    class="w-full bg-blue-800 text-white font-bold py-3 rounded-lg hover:bg-blue-900 focus:ring-4 focus:ring-blue-300 text-lg"
+                >
+                    OK
+                </button>
+                <button 
+                    id="dialog-cancel" 
+                    class="w-full bg-gray-200 text-gray-800 font-bold py-3 rounded-lg hover:bg-gray-300 hidden text-lg"
+                >
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+    <script>
+        const form = document.getElementById('ntfyForm');
+        const dialogOverlay = document.getElementById('dialog-overlay');
+        const dialogTitle = document.getElementById('dialog-title');
+        const dialogDesc = document.getElementById('dialog-desc');
+        const dialogPrimary = document.getElementById('dialog-primary');
+        const dialogCancel = document.getElementById('dialog-cancel');
+        const announcer = document.getElementById('announcer');
+        const buttonConfig = document.getElementById('button-config');
+        const testBtn = document.getElementById('test-btn');
+        const messageBox = document.getElementById('ntfy-message');
+
+        function getOS() {
+            const userAgent = window.navigator.userAgent;
+            const platform = window.navigator.platform;
+            if (/iPhone|iPad|iPod/.test(userAgent)) return 'iOS';
+            if (/Android/.test(userAgent)) return 'Android';
+            if (platform.indexOf('Win') !== -1) return 'Windows/PC';
+            if (platform.indexOf('Mac') !== -1) return 'macOS';
+            if (platform.indexOf('Linux') !== -1) return 'Linux';
+            return 'Unknown Operating System';
+        }
+
+        function getOrdinal(n) {
+            let s = ["th", "st", "nd", "rd"];
+            let v = n % 100;
+            return n + (s[(v - 20) % 10] || s[v] || s[0]);
+        }
+
+        /**
+         * Formats a date into: Month Name DateOrdinal, Year at TimeAM/PM
+         * Example: May 12th, 2026 at 8:00 AM
+         */
+        function formatReadableTime(date, isUTC) {
+            const options = {
+                month: 'long',
+                timeZone: isUTC ? 'UTC' : undefined
+            };
+            const month = date.toLocaleString('en-US', options);
+            const day = isUTC ? date.getUTCDate() : date.getDate();
+            const year = isUTC ? date.getUTCFullYear() : date.getFullYear();
+
+            const timeOptions = {
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true,
+                timeZone: isUTC ? 'UTC' : undefined
+            };
+            const timeStr = date.toLocaleString('en-US', timeOptions);
+
+            return `${month} ${getOrdinal(day)}, ${year} at ${timeStr}`;
+        }
+
+        function insertVariable(variable) {
+            const start = messageBox.selectionStart;
+            const end = messageBox.selectionEnd;
+            const text = messageBox.value;
+            const before = text.substring(0, start);
+            const after = text.substring(end, text.length);
+            messageBox.value = before + variable + after;
+            messageBox.focus();
+            const newPos = start + variable.length;
+            messageBox.setSelectionRange(newPos, newPos);
+            announcer.textContent = `Variable ${variable} inserted.`;
+        }
+
+        function processPlaceholders(str) {
+            if (!str) return "";
+            const now = new Date();
+            let processed = str;
+            processed = processed.replace(/%os%/g, getOS());
+            processed = processed.replace(/%mytime%/g, formatReadableTime(now, false));
+            processed = processed.replace(/%utctime%/g, formatReadableTime(now, true));
+            return processed;
+        }
+
+        function toggleButtonFields(show) {
+            if (show) {
+                buttonConfig.classList.remove('hidden');
+                buttonConfig.setAttribute('aria-hidden', 'false');
+                document.getElementById('btn-label').focus();
+            } else {
+                buttonConfig.classList.add('hidden');
+                buttonConfig.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        function base64Header(str) {
+            if (!str) return "";
+            try {
+                const utf8Bytes = new TextEncoder().encode(str);
+                const binaryString = Array.from(utf8Bytes).map(b => String.fromCharCode(b)).join('');
+                const base64 = btoa(binaryString);
+                return `=?utf-8?B?${base64}?=`;
+            } catch (e) {
+                return str;
+            }
+        }
+
+        function showDialog(title, message, options = { type: 'alert', onConfirm: null }) {
+            dialogTitle.textContent = title;
+            dialogDesc.textContent = message;
+            dialogOverlay.classList.remove('hidden');
+            
+            if (options.type === 'confirm') {
+                dialogPrimary.textContent = options.confirmText || 'OK';
+                dialogCancel.classList.remove('hidden');
+                dialogPrimary.onclick = () => {
+                    dialogOverlay.classList.add('hidden');
+                    if (options.onConfirm) options.onConfirm();
+                };
+            } else {
+                dialogPrimary.textContent = 'OK';
+                dialogCancel.classList.add('hidden');
+                dialogPrimary.onclick = () => {
+                    dialogOverlay.classList.add('hidden');
+                    if (title === 'Success') {
+                        form.reset();
+                        toggleButtonFields(false);
+                        document.getElementById('ntfy-topic').focus();
+                    }
+                };
+            }
+            dialogPrimary.focus();
+            announcer.textContent = `${title}. ${message}`;
+        }
+
+        dialogCancel.onclick = () => {
+            dialogOverlay.classList.add('hidden');
+        };
+
+        async function sendToNtfy(target, title, message, priority, actions) {
+            let finalUrl = target.trim();
+            if (!finalUrl.startsWith('http')) {
+                finalUrl = `https://ntfy.sh/${finalUrl}`;
+            }
+
+            const headers = {
+                'Priority': priority || '3'
+            };
+            
+            if (title) headers['Title'] = base64Header(title);
+            if (actions) headers['Actions'] = base64Header(actions);
+
+            const response = await fetch(finalUrl, {
+                method: 'POST',
+                body: message, 
+                headers: headers
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(text || `Status ${response.status}`);
+            }
+            return true;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const sendBtn = document.getElementById('send-btn');
+            
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+
+            try {
+                const hasButton = formData.get('has-button') === 'yes';
+                let actionHeader = null;
+                if (hasButton) {
+                    const label = document.getElementById('btn-label').value || 'Open';
+                    const url = document.getElementById('btn-url').value || 'https://ntfy.sh';
+                    actionHeader = `view, ${label}, ${url}`;
+                }
+
+                const finalMessage = processPlaceholders(formData.get('message'));
+
+                await sendToNtfy(
+                    formData.get('topic'),
+                    formData.get('title'),
+                    finalMessage,
+                    formData.get('priority'),
+                    actionHeader
+                );
+                showDialog('Success', 'Your notification was successfully sent to NTFY.', { type: 'alert' });
+            } catch (err) {
+                showDialog('Error', `Failed to send: ${err.message}`, { type: 'alert' });
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send Notification';
+            }
+        });
+
+        testBtn.addEventListener('click', () => {
+            const topic = document.getElementById('ntfy-topic').value;
+            if (!topic) {
+                showDialog('Missing Topic', 'Please enter a topic first so we know where to send the test.', { type: 'alert' });
+                return;
+            }
+
+            showDialog('Send test notification?', 'This will send a test notification to the specified topic in the topics field.', {
+                type: 'confirm',
+                confirmText: 'Send test notification',
+                onConfirm: async () => {
+                    announcer.textContent = 'Sending test...';
+                    try {
+                        const os = getOS();
+                        const dateStr = formatReadableTime(new Date(), false);
+                        const testMessage = `This is a test from christmaschild101's NTFY Sender. This test was taken on ${os} on ${dateStr}.`;
+                        
+                        await sendToNtfy(
+                            topic,
+                            '🚩 🚩',
+                            testMessage,
+                            '1',
+                            null
+                        );
+                        showDialog('Success', 'Your notification was successfully sent to NTFY.', { type: 'alert' });
+                    } catch (err) {
+                        showDialog('Error', `Test failed: ${err.message}`, { type: 'alert' });
+                    }
+                }
+            });
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !dialogOverlay.classList.contains('hidden')) {
+                dialogCancel.click();
+            }
+        });
+    </script>
+</body>
+</html>
